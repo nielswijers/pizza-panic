@@ -26,6 +26,7 @@ import {
   FieldLegend,
   FieldSet,
 } from "~/components/ui/field";
+import { StuckSignal } from "~/components/stuck-signal";
 import { Input } from "~/components/ui/input";
 import {
   Select,
@@ -69,6 +70,13 @@ const ordersAtom = Atom.family((key: string) =>
 const features = tableFeatures({ rowPaginationFeature });
 const columnHelper = createColumnHelper<typeof features, Order>();
 const columns = columnHelper.columns([
+  columnHelper.display({
+    id: "signal",
+    header: "",
+    cell: ({ row }) => (
+      <StuckSignal status={row.original.status} statusChangedAt={row.original.statusChangedAt} />
+    ),
+  }),
   columnHelper.accessor("customerName", {
     header: "Klant",
     cell: ({ row }) => (
@@ -162,7 +170,7 @@ function OrdersTable() {
           <TableBody>
             {table.getRowModel().rows.length ? (
               table.getRowModel().rows.map((row) => (
-                <TableRow key={row.id}>
+                <TableRow key={row.id} className="group">
                   {row.getAllCells().map((cell) => (
                     <TableCell key={cell.id}>
                       <table.FlexRender cell={cell} />

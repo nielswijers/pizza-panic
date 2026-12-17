@@ -32,3 +32,8 @@ Every prompt used to build Pizza Panic, in order. Append new entries at the bott
 ## Move stranded order detail to main
 
 1. > deze branch is blijven hangen, kun je zorgen dat alles op main gezet word behalve [Order Status Max Duration Alerts]
+
+## Stuck order signal
+
+1. > maak `A signal on orders that stay too long in the same status.` dit betekend dat elke status een maximale duur mag hebben. stel vragen dit op te lossen, bouw nog niks
+2. > bouw (ontvangen 10 min, in de oven 15 min, onderweg 30 min; geen drempel voor bezorgd en verbrand; waarschuwing bij 80% en te lang bij 100%; client berekent het signaal en ververst elke 10 seconden; component voor overzicht en detailpagina)
