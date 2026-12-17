@@ -4,8 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "ready": "vp check && vp run -r test && vp run -r build",
-    "dev": "vp run website#dev",
+    "ready": "vp run -r typegen && vp check && vp run -r --if-present test && vp run -r build",
+    "dev": "vpr -r dev",
     "prepare": "vp config"
   },
   "devDependencies": {
