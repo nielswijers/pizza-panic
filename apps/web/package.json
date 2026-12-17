@@ -9,9 +9,12 @@
   },
   "dependencies": {
     "@base-ui/react": "catalog:",
+    "@effect/atom-react": "catalog:",
     "@fontsource-variable/geist": "catalog:",
+    "@pizza-panic/shared": "workspace:*",
     "class-variance-authority": "catalog:",
     "cn": "catalog:",
+    "effect": "catalog:",
     "lucide-react": "catalog:",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
