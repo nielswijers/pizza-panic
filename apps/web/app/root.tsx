@@ -25,7 +25,7 @@ import {
   SidebarTrigger,
 } from "~/components/ui/sidebar";
 import { TooltipProvider } from "~/components/ui/tooltip";
-import { orderChangesAtom } from "~/lib/pizza-client";
+import { orderChangesAtom } from "~/lib/rpc-client";
 import "./app.css";
 
 export function Layout({ children }: { children: React.ReactNode }) {

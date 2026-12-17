@@ -1,0 +1,92 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "e699b567-f508-4c6e-b074-2ab412b3c279",
+  "prevIds": ["f043b28d-2368-43bf-b2ca-1e851c71827c"],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "orders", "oven"],
+      "writes": [
+        "s|col|public.orders.oven",
+        "n|col|public.orders.oven",
+        "e|col|public.orders.oven"
+      ],
+      "reads": ["n|tbl|public.orders", "n|sch|public"]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": ["index", "public", "orders", "orders_oven_index"],
+      "writes": [
+        "s|idx|public.orders_oven_index",
+        "n|idx|public.orders_oven_index",
+        "e|idx|public.orders_oven_index",
+        "n|rel|public.orders_oven_index"
+      ],
+      "reads": ["n|tbl|public.orders", "n|sch|public", "n|col|public.orders.oven"]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": ["table", "public", "orders"],
+      "writes": [
+        "s|ck|public.orders.orders_oven_range",
+        "n|ck|public.orders.orders_oven_range",
+        "e|ck|public.orders.orders_oven_range",
+        "n|con|public.orders.orders_oven_range"
+      ],
+      "reads": ["n|tbl|public.orders", "n|sch|public", "n|col|public.orders.oven"]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "orders",
+        "name": "oven",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "orders",
+        "name": "orders_oven_index",
+        "nameExplicit": false,
+        "columns": [
+          {
+            "value": "oven",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "orders",
+        "name": "orders_oven_range",
+        "value": "\"orders\".\"oven\" between 1 and 4",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

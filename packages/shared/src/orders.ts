@@ -1,0 +1,67 @@
+import { Schema } from "effect";
+
+export const PIZZAS = [
+  "K-Fire",
+  "Frost Bite",
+  "Sour Shock",
+  "Garlic Attack",
+  "Cheese Overload",
+  "Black Dragon",
+];
+
+export const ORDER_STATUSES = ["received", "in_oven", "on_the_way", "delivered", "burned"] as const;
+
+export const OrderStatus = Schema.Literals(ORDER_STATUSES);
+
+const required = (message: string) => Schema.String.check(Schema.isNonEmpty({ message }));
+
+export const CreateOrderInput = Schema.Struct({
+  name: required("Vul een naam in."),
+  phone: required("Vul een telefoonnummer in."),
+  street: required("Vul een straat en huisnummer in."),
+  postalCode: Schema.String.check(
+    Schema.isPattern(/^[1-9][0-9]{3}\s?[A-Za-z]{2}$/, { message: "Vul een geldige postcode in." }),
+  ),
+  city: required("Vul een plaats in."),
+  pizzas: Schema.Record(Schema.String, Schema.Number).check(
+    Schema.makeFilter((pizzas) => {
+      const entries = Object.entries(pizzas);
+      if (
+        entries.some(
+          ([pizza, count]) => !PIZZAS.includes(pizza) || !Number.isInteger(count) || count < 0,
+        )
+      ) {
+        return "Ongeldige pizza's.";
+      }
+      return entries.some(([, count]) => count > 0) ? undefined : "Kies minimaal één pizza.";
+    }),
+  ),
+});
+
+export const ListOrdersInput = Schema.Struct({
+  status: Schema.optional(OrderStatus),
+  pageIndex: Schema.Int.check(Schema.isGreaterThanOrEqualTo(0)),
+  pageSize: Schema.Int.check(Schema.isBetween({ minimum: 1, maximum: 100 })),
+});
+
+export const OrderSummary = Schema.Struct({
+  id: Schema.String,
+  customerName: Schema.String,
+  street: Schema.String,
+  postalCode: Schema.String,
+  city: Schema.String,
+  status: OrderStatus,
+  statusChangedAt: Schema.String,
+  pizzas: Schema.Array(Schema.Struct({ pizza: Schema.String, quantity: Schema.Number })),
+});
+
+export const OrderId = Schema.String.check(Schema.isUUID());
+
+export const OrderDetail = Schema.Struct({ ...OrderSummary.fields, phone: Schema.String });
+
+export const OrderPage = Schema.Struct({
+  orders: Schema.Array(OrderSummary),
+  total: Schema.Number,
+});
+
+export class OrderNotFound extends Schema.TaggedError<OrderNotFound>()("OrderNotFound", {}) {}
