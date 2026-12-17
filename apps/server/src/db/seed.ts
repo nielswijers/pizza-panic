@@ -29,7 +29,7 @@ const COURIERS = [
   "Fleur",
 ];
 
-const COUNT = 50;
+const COUNT = 15;
 const now = Date.now();
 
 await db.transaction(async (tx) => {
@@ -38,12 +38,12 @@ await db.transaction(async (tx) => {
     .values(COURIERS.map((name) => ({ name })))
     .onConflictDoNothing();
   const courierIds = (await tx.select({ id: couriers.id }).from(couriers)).map(({ id }) => id);
+  let ovensInUse = 0;
   for (let index = 0; index < COUNT; index++) {
-    const createdAt = new Date(now - int(48 * 60) * 60_000);
-    const statusChangedAt = new Date(
-      createdAt.getTime() + int(Math.max(1, (now - createdAt.getTime()) / 60_000)) * 60_000,
-    );
-    const status = pick(ORDER_STATUSES);
+    // Spread evenly over the statuses; the ages mix fresh, nearly stuck and stuck orders.
+    const status = ORDER_STATUSES[index % ORDER_STATUSES.length];
+    const statusChangedAt = new Date(now - (1 + int(40)) * 60_000);
+    const createdAt = new Date(statusChangedAt.getTime() - int(30) * 60_000);
     const [order] = await tx
       .insert(orders)
       .values({
@@ -53,6 +53,7 @@ await db.transaction(async (tx) => {
         postalCode: `${1000 + int(9000)} ${String.fromCharCode(65 + int(26), 65 + int(26))}`,
         city: pick(CITIES),
         status,
+        oven: status === "in_oven" ? ++ovensInUse : null,
         courierId: status === "on_the_way" || status === "delivered" ? pick(courierIds) : null,
         statusChangedAt,
         createdAt,

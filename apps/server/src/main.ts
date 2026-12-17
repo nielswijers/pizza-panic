@@ -197,6 +197,39 @@ const PizzaHandlers = PizzaRpcs.toLayer({
         : [];
       return rows.map((row) => toOrder(row, items));
     }),
+  getOverview: () =>
+    Effect.promise(async () => {
+      const [countRows, rows] = await Promise.all([
+        db.select({ status: orders.status, total: count() }).from(orders).groupBy(orders.status),
+        db
+          .select()
+          .from(orders)
+          .where(inArray(orders.status, ["received", "in_oven", "on_the_way"]))
+          .orderBy(orders.statusChangedAt, orders.id),
+      ]);
+      const items = rows.length
+        ? await db
+            .select()
+            .from(orderItems)
+            .where(
+              inArray(
+                orderItems.orderId,
+                rows.map((row) => row.id),
+              ),
+            )
+        : [];
+      return {
+        counts: {
+          received: 0,
+          in_oven: 0,
+          on_the_way: 0,
+          delivered: 0,
+          burned: 0,
+          ...Object.fromEntries(countRows.map(({ status, total }) => [status, total])),
+        },
+        openOrders: rows.map((row) => toOrder(row, items)),
+      };
+    }),
   getOrder: ({ id }) => findOrder(id),
   updateOrderStatus: ({ id, status }) =>
     Effect.gen(function* () {
