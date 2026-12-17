@@ -6,7 +6,7 @@ import {
   tableFeatures,
   useTable,
 } from "@tanstack/react-table";
-import type { PaginationState } from "@tanstack/react-table";
+import type { PaginationState, Updater } from "@tanstack/react-table";
 import { CreateOrderInput, ListOrdersInput, ORDER_STATUSES, PIZZAS } from "@pizza-panic/shared";
 import type { OrderStatus, OrderSummary } from "@pizza-panic/shared";
 import { Schema } from "effect";
@@ -15,7 +15,7 @@ import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { Dialog } from "@base-ui/react/dialog";
 import { MinusIcon, PlusIcon } from "lucide-react";
-import { Link } from "react-router";
+import { Link, useSearchParams } from "react-router";
 import { Button } from "~/components/ui/button";
 import { PizzaClient, STATUS_LABELS } from "~/lib/pizza-client";
 import {
@@ -108,11 +108,33 @@ const columns = columnHelper.columns([
 ]);
 
 function OrdersTable() {
-  const [status, setStatus] = useState<typeof OrderStatus.Type | "all">("all");
-  const [pagination, setPagination] = useState<PaginationState>({
-    pageIndex: 0,
+  const [searchParams, setSearchParams] = useSearchParams();
+  const statusParam = searchParams.get("status");
+  const status: typeof OrderStatus.Type | "all" =
+    ORDER_STATUSES.find((candidate) => candidate === statusParam) ?? "all";
+  const pageParam = Number(searchParams.get("page"));
+  const pagination: PaginationState = {
+    pageIndex: Number.isInteger(pageParam) && pageParam > 1 ? pageParam - 1 : 0,
     pageSize: PAGE_SIZE,
-  });
+  };
+  const updateParams = (nextStatus: typeof status, pageIndex: number) =>
+    setSearchParams(
+      (previous) => {
+        const next = new URLSearchParams(previous);
+        if (nextStatus === "all") {
+          next.delete("status");
+        } else {
+          next.set("status", nextStatus);
+        }
+        if (pageIndex === 0) {
+          next.delete("page");
+        } else {
+          next.set("page", String(pageIndex + 1));
+        }
+        return next;
+      },
+      { replace: true },
+    );
   const result = useAtomValue(
     ordersAtom(
       JSON.stringify({
@@ -130,7 +152,11 @@ function OrdersTable() {
     rowCount: page?.total ?? 0,
     manualPagination: true,
     state: { pagination },
-    onPaginationChange: setPagination,
+    onPaginationChange: (updater: Updater<PaginationState>) =>
+      updateParams(
+        status,
+        (typeof updater === "function" ? updater(pagination) : updater).pageIndex,
+      ),
   });
 
   return (
@@ -139,8 +165,7 @@ function OrdersTable() {
         items={STATUS_FILTER_ITEMS}
         value={status}
         onValueChange={(value) => {
-          setStatus(value ?? "all");
-          setPagination((previous) => ({ ...previous, pageIndex: 0 }));
+          updateParams(value ?? "all", 0);
         }}
       >
         <SelectTrigger className="w-48" aria-label="Filter op status">

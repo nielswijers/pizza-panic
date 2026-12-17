@@ -22,6 +22,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarProvider,
+  SidebarTrigger,
 } from "~/components/ui/sidebar";
 import { TooltipProvider } from "~/components/ui/tooltip";
 import { orderChangesAtom } from "~/lib/pizza-client";
@@ -104,6 +105,10 @@ export default function App() {
           </SidebarContent>
         </Sidebar>
         <SidebarInset>
+          <header className="flex items-center gap-2 border-b p-2 md:hidden">
+            <SidebarTrigger aria-label="Menu openen" />
+            <span className="font-semibold">Pizza Panic</span>
+          </header>
           <main className="p-4">
             <Outlet />
           </main>
