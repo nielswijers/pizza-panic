@@ -10,6 +10,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "~/components/ui/select";
+import { StuckSignal } from "~/components/stuck-signal";
 import { PizzaClient, STATUS_LABELS } from "~/lib/pizza-client";
 import type { Route } from "./+types/order-detail";
 
@@ -40,7 +41,7 @@ export default function OrderDetail({ params }: Route.ComponentProps) {
       {order ? (
         <>
           <h1 className="text-xl font-semibold">Bestelling van {order.customerName}</h1>
-          <dl className="grid grid-cols-[8rem_1fr] gap-2 text-sm">
+          <dl className="group grid grid-cols-[8rem_1fr] gap-2 text-sm">
             <dt className="text-muted-foreground">Telefoonnummer</dt>
             <dd>{order.phone}</dd>
             <dt className="text-muted-foreground">Adres</dt>
@@ -60,7 +61,8 @@ export default function OrderDetail({ params }: Route.ComponentProps) {
               {new Date(order.statusChangedAt).toLocaleString("nl-NL", {
                 dateStyle: "short",
                 timeStyle: "short",
-              })}
+              })}{" "}
+              <StuckSignal status={order.status} statusChangedAt={order.statusChangedAt} />
             </dd>
             <dt className="text-muted-foreground">Status</dt>
             <dd>
