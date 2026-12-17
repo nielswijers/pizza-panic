@@ -6,6 +6,7 @@
   "scripts": {
     "ready": "vp run -r typegen && vp check && vp run -r --if-present test && vp run -r build",
     "dev": "vpr -r dev",
+    "seed": "vp run --filter @pizza-panic/server db:seed",
     "prepare": "vp config"
   },
   "devDependencies": {

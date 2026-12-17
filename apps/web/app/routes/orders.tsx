@@ -1,10 +1,24 @@
 import { standardSchemaResolver } from "@hookform/resolvers/standard-schema";
-import { useAtomSet } from "@effect/atom-react";
-import { CreateOrderInput, PIZZAS, PizzaRpcs } from "@pizza-panic/shared";
+import { useAtomSet, useAtomValue } from "@effect/atom-react";
+import {
+  createColumnHelper,
+  rowPaginationFeature,
+  tableFeatures,
+  useTable,
+} from "@tanstack/react-table";
+import type { PaginationState } from "@tanstack/react-table";
+import {
+  CreateOrderInput,
+  ListOrdersInput,
+  ORDER_STATUSES,
+  PIZZAS,
+  PizzaRpcs,
+} from "@pizza-panic/shared";
+import type { OrderStatus, OrderSummary } from "@pizza-panic/shared";
 import { Layer, Schema } from "effect";
 import { FetchHttpClient } from "effect/http";
 import { RpcClient, RpcSerialization } from "effect/rpc";
-import { AtomRpc } from "effect/reactivity";
+import { Atom, AtomRpc, AsyncResult } from "effect/reactivity";
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { Dialog } from "@base-ui/react/dialog";
@@ -19,6 +33,21 @@ import {
   FieldSet,
 } from "~/components/ui/field";
 import { Input } from "~/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "~/components/ui/select";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "~/components/ui/table";
 
 class PizzaClient extends AtomRpc.Service<PizzaClient>()("PizzaClient", {
   group: PizzaRpcs,
@@ -26,6 +55,173 @@ class PizzaClient extends AtomRpc.Service<PizzaClient>()("PizzaClient", {
     Layer.provide([FetchHttpClient.layer, RpcSerialization.layerJson]),
   ),
 }) {}
+
+const STATUS_LABELS: Record<typeof OrderStatus.Type, string> = {
+  received: "Ontvangen",
+  in_oven: "In de oven",
+  on_the_way: "Onderweg",
+  delivered: "Bezorgd",
+  burned: "Verbrand",
+};
+
+const STATUS_FILTER_ITEMS: ReadonlyArray<{
+  value: typeof OrderStatus.Type | "all";
+  label: string;
+}> = [
+  { value: "all", label: "Alle statussen" },
+  ...ORDER_STATUSES.map((status) => ({ value: status, label: STATUS_LABELS[status] })),
+];
+
+type Order = typeof OrderSummary.Type;
+
+const PAGE_SIZE = 10;
+const NO_ORDERS: ReadonlyArray<Order> = [];
+
+const ordersAtom = Atom.family((key: string) =>
+  PizzaClient.query(
+    "listOrders",
+    Schema.decodeUnknownSync(Schema.fromJsonString(ListOrdersInput))(key),
+    {
+      reactivityKeys: ["orders"],
+    },
+  ),
+);
+
+const features = tableFeatures({ rowPaginationFeature });
+const columnHelper = createColumnHelper<typeof features, Order>();
+const columns = columnHelper.columns([
+  columnHelper.accessor("customerName", { header: "Klant" }),
+  columnHelper.accessor((order) => `${order.street}, ${order.postalCode} ${order.city}`, {
+    id: "address",
+    header: "Adres",
+  }),
+  columnHelper.accessor(
+    (order) => order.pizzas.map(({ pizza, quantity }) => `${quantity}× ${pizza}`).join(", "),
+    { id: "pizzas", header: "Pizza's" },
+  ),
+  columnHelper.accessor((order) => STATUS_LABELS[order.status], {
+    id: "status",
+    header: "Status",
+  }),
+  columnHelper.accessor(
+    (order) =>
+      new Date(order.statusChangedAt).toLocaleString("nl-NL", {
+        dateStyle: "short",
+        timeStyle: "short",
+      }),
+    { id: "statusChangedAt", header: "Sinds" },
+  ),
+]);
+
+function OrdersTable() {
+  const [status, setStatus] = useState<typeof OrderStatus.Type | "all">("all");
+  const [pagination, setPagination] = useState<PaginationState>({
+    pageIndex: 0,
+    pageSize: PAGE_SIZE,
+  });
+  const result = useAtomValue(
+    ordersAtom(
+      JSON.stringify({
+        status: status === "all" ? undefined : status,
+        pageIndex: pagination.pageIndex,
+        pageSize: pagination.pageSize,
+      }),
+    ),
+  );
+  const page = AsyncResult.isSuccess(result) ? result.value : undefined;
+  const table = useTable({
+    features,
+    columns,
+    data: page?.orders ?? NO_ORDERS,
+    rowCount: page?.total ?? 0,
+    manualPagination: true,
+    state: { pagination },
+    onPaginationChange: setPagination,
+  });
+
+  return (
+    <div className="mt-4 flex flex-col gap-4">
+      <Select
+        items={STATUS_FILTER_ITEMS}
+        value={status}
+        onValueChange={(value) => {
+          setStatus(value ?? "all");
+          setPagination((previous) => ({ ...previous, pageIndex: 0 }));
+        }}
+      >
+        <SelectTrigger className="w-48" aria-label="Filter op status">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          {STATUS_FILTER_ITEMS.map((item) => (
+            <SelectItem key={item.value} value={item.value}>
+              {item.label}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+      <div className="rounded-lg border">
+        <Table>
+          <TableHeader>
+            {table.getHeaderGroups().map((group) => (
+              <TableRow key={group.id}>
+                {group.headers.map((header) => (
+                  <TableHead key={header.id}>
+                    {header.isPlaceholder ? null : <table.FlexRender header={header} />}
+                  </TableHead>
+                ))}
+              </TableRow>
+            ))}
+          </TableHeader>
+          <TableBody>
+            {table.getRowModel().rows.length ? (
+              table.getRowModel().rows.map((row) => (
+                <TableRow key={row.id}>
+                  {row.getAllCells().map((cell) => (
+                    <TableCell key={cell.id}>
+                      <table.FlexRender cell={cell} />
+                    </TableCell>
+                  ))}
+                </TableRow>
+              ))
+            ) : (
+              <TableRow>
+                <TableCell colSpan={columns.length} className="h-24 text-center">
+                  {AsyncResult.isFailure(result)
+                    ? "Bestellingen laden mislukt."
+                    : page
+                      ? "Geen bestellingen gevonden."
+                      : "Laden…"}
+                </TableCell>
+              </TableRow>
+            )}
+          </TableBody>
+        </Table>
+      </div>
+      <div className="flex items-center justify-between">
+        <span className="text-sm text-muted-foreground">
+          Pagina {pagination.pageIndex + 1} van {Math.max(1, table.getPageCount())}
+        </span>
+        <div className="flex gap-2">
+          <Button
+            variant="outline"
+            disabled={!table.getCanPreviousPage()}
+            onClick={() => table.previousPage()}
+          >
+            Vorige
+          </Button>
+          <Button
+            variant="outline"
+            disabled={!table.getCanNextPage()}
+            onClick={() => table.nextPage()}
+          >
+            Volgende
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 function NewOrderDialog() {
   const [open, setOpen] = useState(false);
@@ -42,7 +238,7 @@ function NewOrderDialog() {
     },
   });
   const onSubmit = form.handleSubmit(async (payload) => {
-    const exit = await createOrder({ payload });
+    const exit = await createOrder({ payload, reactivityKeys: ["orders"] });
     if (exit._tag === "Success") {
       setOpen(false);
     } else {
@@ -189,6 +385,7 @@ export default function Orders() {
         <h1 className="text-xl font-semibold">Bestellingen</h1>
         <NewOrderDialog />
       </div>
+      <OrdersTable />
     </div>
   );
 }
