@@ -77,3 +77,6 @@ Every prompt used to build Pizza Panic, in order. Append new entries at the bott
 6. > kijk ook naar [shared](packages/shared) om het te structureren, doe een voorstel
 7. > ja zet beide om
 8. > maak pr aan als project sanitization
+9. > breng ook wat structuur aan in [web](apps/web) ik wil lean routes, extract lists, forms per domein in web/app/features extract globale page componenten naar components/page.ts laat een voorstel zien bouw nog niets
+10. > zo bouwen en pizza client hernoemen naar rpc client
+11. > ja voeg toe aan de pr
