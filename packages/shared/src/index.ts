@@ -56,6 +56,12 @@ export const OrderSummary = Schema.Struct({
   pizzas: Schema.Array(Schema.Struct({ pizza: Schema.String, quantity: Schema.Number })),
 });
 
+const OrderId = Schema.String.check(Schema.isUUID());
+
+export const OrderDetail = Schema.Struct({ ...OrderSummary.fields, phone: Schema.String });
+
+export class OrderNotFound extends Schema.TaggedError<OrderNotFound>()("OrderNotFound", {}) {}
+
 export const OrderPage = Schema.Struct({
   orders: Schema.Array(OrderSummary),
   total: Schema.Number,
@@ -64,4 +70,14 @@ export const OrderPage = Schema.Struct({
 export class PizzaRpcs extends RpcGroup.make(
   Rpc.make("createOrder", { payload: CreateOrderInput, success: Schema.String }),
   Rpc.make("listOrders", { payload: ListOrdersInput, success: OrderPage }),
+  Rpc.make("getOrder", {
+    payload: Schema.Struct({ id: OrderId }),
+    success: OrderDetail,
+    error: OrderNotFound,
+  }),
+  Rpc.make("updateOrderStatus", {
+    payload: Schema.Struct({ id: OrderId, status: OrderStatus }),
+    success: OrderDetail,
+    error: OrderNotFound,
+  }),
 ) {}

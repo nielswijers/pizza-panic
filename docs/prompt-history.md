@@ -24,3 +24,11 @@ Every prompt used to build Pizza Panic, in order. Append new entries at the bott
 2. > zorg dat items gepagineerd opgehaald kunnen worden
 3. > maak seed script voor orders en zorg dat migraties automatisch draaien via drizzle
 4. > maak seed script aan in root package.json
+
+## Order detail
+
+1. > maak `A detail page per order where the status can be changed.` gebruik orders/:orderId als pad, maak rpc om individuele order op te halen en een om status aan te passen
+
+## Move stranded order detail to main
+
+1. > deze branch is blijven hangen, kun je zorgen dat alles op main gezet word behalve [Order Status Max Duration Alerts]
