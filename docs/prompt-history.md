@@ -28,3 +28,7 @@ Every prompt used to build Pizza Panic, in order. Append new entries at the bott
 ## Order detail
 
 1. > maak `A detail page per order where the status can be changed.` gebruik orders/:orderId als pad, maak rpc om individuele order op te halen en een om status aan te passen
+
+## Move stranded order detail to main
+
+1. > deze branch is blijven hangen, kun je zorgen dat alles op main gezet word behalve [Order Status Max Duration Alerts]
