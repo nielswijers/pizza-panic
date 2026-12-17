@@ -96,6 +96,8 @@ export const OrderPage = Schema.Struct({
 export class PizzaRpcs extends RpcGroup.make(
   Rpc.make("createOrder", { payload: CreateOrderInput, success: Schema.String }),
   Rpc.make("listOrders", { payload: ListOrdersInput, success: OrderPage }),
+  Rpc.make("orderChanges", { stream: true }),
+  Rpc.make("listBakeQueue", { payload: Schema.Void, success: Schema.Array(OrderSummary) }),
   Rpc.make("getOrder", {
     payload: Schema.Struct({ id: OrderId }),
     success: OrderDetail,

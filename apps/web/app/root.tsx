@@ -1,4 +1,5 @@
-import { ClipboardListIcon } from "lucide-react";
+import { useAtomMount } from "@effect/atom-react";
+import { ClipboardListIcon, FlameIcon } from "lucide-react";
 import {
   isRouteErrorResponse,
   Link,
@@ -23,6 +24,7 @@ import {
   SidebarProvider,
 } from "~/components/ui/sidebar";
 import { TooltipProvider } from "~/components/ui/tooltip";
+import { orderChangesAtom } from "~/lib/pizza-client";
 import "./app.css";
 
 export function Layout({ children }: { children: React.ReactNode }) {
@@ -44,6 +46,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
 }
 
 export default function App() {
+  useAtomMount(orderChangesAtom);
   return (
     <TooltipProvider>
       <SidebarProvider>
@@ -62,6 +65,16 @@ export default function App() {
                       <SidebarMenuButton isActive={isActive} render={<span />}>
                         <ClipboardListIcon />
                         Bestellingen
+                      </SidebarMenuButton>
+                    )}
+                  </NavLink>
+                </SidebarMenuItem>
+                <SidebarMenuItem>
+                  <NavLink to="/kitchen">
+                    {({ isActive }) => (
+                      <SidebarMenuButton isActive={isActive} render={<span />}>
+                        <FlameIcon />
+                        Keuken
                       </SidebarMenuButton>
                     )}
                   </NavLink>
