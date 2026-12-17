@@ -61,3 +61,8 @@ Every prompt used to build Pizza Panic, in order. Append new entries at the bott
 
 1. > op dit moment kun je status naar over wijzigen zonder een een oven te selecteren. wat is een elegant manier dit op te lossen, geef advies bouw niets
 2. > ik wil dat je op de status pagina niet in oven kan selecteren
+
+## Mobile sidebar and deeplinkable order filter
+
+1. > ik wil een aantal verbetering doorvoeren, aller eerst wil ik dat in mobiele toestand de sidebar geopend kan worden
+2. > ik wil dat dit op geslagen word in de searchparams zodat we kunnen deeplinken (status filter on the orders page)
