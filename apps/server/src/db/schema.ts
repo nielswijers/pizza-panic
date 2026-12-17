@@ -2,7 +2,7 @@ import {
   index,
   integer,
   pgEnum,
-  pgTable,
+  snakeCase,
   primaryKey,
   text,
   timestamp,
@@ -20,12 +20,12 @@ export const orderStatus = pgEnum("order_status", [
   "burned",
 ]);
 
-export const couriers = pgTable("couriers", {
+export const couriers = snakeCase.table("couriers", {
   id: integer().primaryKey().generatedAlwaysAsIdentity(),
   name: text().notNull().unique(),
 });
 
-export const orders = pgTable(
+export const orders = snakeCase.table(
   "orders",
   {
     id: uuid().primaryKey().defaultRandom(),
@@ -50,7 +50,7 @@ export const orders = pgTable(
   ],
 );
 
-export const orderItems = pgTable(
+export const orderItems = snakeCase.table(
   "order_items",
   {
     orderId: uuid()

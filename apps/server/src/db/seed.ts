@@ -2,10 +2,7 @@ import { ORDER_STATUSES, PIZZAS } from "@pizza-panic/shared";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { couriers, orderItems, orders } from "./schema.ts";
 
-const db = drizzle(
-  process.env.DATABASE_URL ?? "postgres://pizza:pizza@localhost:5432/pizza_panic",
-  { casing: "snake_case" },
-);
+const db = drizzle(process.env.DATABASE_URL ?? "postgres://pizza:pizza@localhost:5432/pizza_panic");
 
 const NAMES = ["Anna", "Bram", "Chloé", "Daan", "Emma", "Finn", "Sanne", "Jesse", "Lotte", "Milan"];
 const STREETS = ["Dorpsstraat", "Kerkstraat", "Molenweg", "Stationsplein", "Hoofdstraat"];

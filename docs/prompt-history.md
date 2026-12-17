@@ -66,3 +66,14 @@ Every prompt used to build Pizza Panic, in order. Append new entries at the bott
 
 1. > ik wil een aantal verbetering doorvoeren, aller eerst wil ik dat in mobiele toestand de sidebar geopend kan worden
 2. > ik wil dat dit op geslagen word in de searchparams zodat we kunnen deeplinken (status filter on the orders page)
+
+## Project sanitization
+
+1. > waarom is overal effect promise gebruik en niet effect.fn
+2. > maar effect heeft toch een drizzle adater
+3. > https://github.com/drizzle-team/drizzle-orm/issues/5414
+4. > update aub
+5. > ik wil iets meer structuur aanbrengen in [server](apps/server) hoe zou je dit doen, maak files obv domein en export functions die aangeroepen worden in de handlers. geef advies over mogeijke andere patronen, houd het simpel
+6. > kijk ook naar [shared](packages/shared) om het te structureren, doe een voorstel
+7. > ja zet beide om
+8. > maak pr aan als project sanitization
