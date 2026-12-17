@@ -1,10 +1,10 @@
 import { createServer } from "node:http";
 import { fileURLToPath } from "node:url";
 import { NodeHttpServer, NodeRuntime } from "@effect/platform-node";
-import { OrderNotFound, PizzaRpcs } from "@pizza-panic/shared";
+import { OrderNotFound, OVEN_COUNT, PizzaRpcs } from "@pizza-panic/shared";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
-import { and, count, desc, eq, inArray, ne, sql } from "drizzle-orm";
+import { and, count, desc, eq, inArray, isNotNull, ne, sql } from "drizzle-orm";
 import { Effect, Layer, PubSub, Stream } from "effect";
 import { HttpRouter, HttpMiddleware } from "effect/http";
 import { orderItems, orders } from "./db/schema.ts";
@@ -120,13 +120,54 @@ const PizzaHandlers = PizzaRpcs.toLayer({
         : [];
       return rows.map((row) => toOrder(row, items));
     }),
+  listOvens: () =>
+    Effect.promise(async () => {
+      const rows = await db.select().from(orders).where(isNotNull(orders.oven));
+      const items = rows.length
+        ? await db
+            .select()
+            .from(orderItems)
+            .where(
+              inArray(
+                orderItems.orderId,
+                rows.map((row) => row.id),
+              ),
+            )
+        : [];
+      return Array.from({ length: OVEN_COUNT }, (_, index) => {
+        const row = rows.find((candidate) => candidate.oven === index + 1);
+        return row ? toOrder(row, items) : null;
+      });
+    }),
+  bakeOrder: ({ id }) =>
+    Effect.tryPromise(async () => {
+      const taken = await db
+        .select({ oven: orders.oven })
+        .from(orders)
+        .where(isNotNull(orders.oven));
+      const oven = Array.from({ length: OVEN_COUNT }, (_, index) => index + 1).find(
+        (number) => !taken.some((row) => row.oven === number),
+      );
+      if (oven === undefined) {
+        return;
+      }
+      await db
+        .update(orders)
+        .set({ status: "in_oven", oven, statusChangedAt: sql`now()` })
+        .where(and(eq(orders.id, id), inArray(orders.status, ["received", "burned"])));
+    }).pipe(
+      // The unique index rejects an oven that was taken in the meantime.
+      Effect.ignore,
+      Effect.andThen(notifyChange),
+      Effect.asVoid,
+    ),
   getOrder: ({ id }) => findOrder(id),
   updateOrderStatus: ({ id, status }) =>
     Effect.gen(function* () {
       yield* Effect.promise(() =>
         db
           .update(orders)
-          .set({ status, statusChangedAt: sql`now()` })
+          .set({ status, oven: null, statusChangedAt: sql`now()` })
           .where(and(eq(orders.id, id), ne(orders.status, status))),
       );
       yield* notifyChange;

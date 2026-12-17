@@ -8,6 +8,13 @@
       "when": 1797502110876,
       "tag": "0000_condemned_chat",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797508391757,
+      "tag": "0001_robust_gladiator",
+      "breakpoints": true
     }
   ]
 }

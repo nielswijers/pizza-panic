@@ -8,6 +8,7 @@ import {
   timestamp,
   uuid,
   check,
+  uniqueIndex,
 } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 
@@ -29,10 +30,16 @@ export const orders = pgTable(
     postalCode: text().notNull(),
     city: text().notNull(),
     status: orderStatus().notNull().default("received"),
+    /** Oven 1-4 while the order is in the oven, otherwise null. */
+    oven: integer(),
     statusChangedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },
-  (table) => [index().on(table.status, table.statusChangedAt)],
+  (table) => [
+    index().on(table.status, table.statusChangedAt),
+    uniqueIndex().on(table.oven),
+    check("orders_oven_range", sql`${table.oven} between 1 and 4`),
+  ],
 );
 
 export const orderItems = pgTable(
