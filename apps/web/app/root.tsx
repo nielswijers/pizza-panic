@@ -1,5 +1,5 @@
 import { useAtomMount } from "@effect/atom-react";
-import { ClipboardListIcon, FlameIcon } from "lucide-react";
+import { BikeIcon, ClipboardListIcon, FlameIcon } from "lucide-react";
 import {
   isRouteErrorResponse,
   Link,
@@ -75,6 +75,16 @@ export default function App() {
                       <SidebarMenuButton isActive={isActive} render={<span />}>
                         <FlameIcon />
                         Keuken
+                      </SidebarMenuButton>
+                    )}
+                  </NavLink>
+                </SidebarMenuItem>
+                <SidebarMenuItem>
+                  <NavLink to="/couriers">
+                    {({ isActive }) => (
+                      <SidebarMenuButton isActive={isActive} render={<span />}>
+                        <BikeIcon />
+                        Bezorgers
                       </SidebarMenuButton>
                     )}
                   </NavLink>

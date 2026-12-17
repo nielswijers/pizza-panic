@@ -1,6 +1,6 @@
 import { ORDER_STATUSES, PIZZAS } from "@pizza-panic/shared";
 import { drizzle } from "drizzle-orm/node-postgres";
-import { orderItems, orders } from "./schema.ts";
+import { couriers, orderItems, orders } from "./schema.ts";
 
 const db = drizzle(
   process.env.DATABASE_URL ?? "postgres://pizza:pizza@localhost:5432/pizza_panic",
@@ -14,15 +14,36 @@ const CITIES = ["Amsterdam", "Utrecht", "Rotterdam", "Haarlem", "Amersfoort"];
 const pick = <T>(items: ReadonlyArray<T>): T => items[Math.floor(Math.random() * items.length)];
 const int = (max: number) => Math.floor(Math.random() * max);
 
+const COURIERS = [
+  "Jan",
+  "Piet",
+  "Klaas",
+  "Henk",
+  "Sander",
+  "Ruud",
+  "Joost",
+  "Mohamed",
+  "Thijs",
+  "Lars",
+  "Noor",
+  "Fleur",
+];
+
 const COUNT = 50;
 const now = Date.now();
 
 await db.transaction(async (tx) => {
+  await tx
+    .insert(couriers)
+    .values(COURIERS.map((name) => ({ name })))
+    .onConflictDoNothing();
+  const courierIds = (await tx.select({ id: couriers.id }).from(couriers)).map(({ id }) => id);
   for (let index = 0; index < COUNT; index++) {
     const createdAt = new Date(now - int(48 * 60) * 60_000);
     const statusChangedAt = new Date(
       createdAt.getTime() + int(Math.max(1, (now - createdAt.getTime()) / 60_000)) * 60_000,
     );
+    const status = pick(ORDER_STATUSES);
     const [order] = await tx
       .insert(orders)
       .values({
@@ -31,7 +52,8 @@ await db.transaction(async (tx) => {
         street: `${pick(STREETS)} ${1 + int(120)}`,
         postalCode: `${1000 + int(9000)} ${String.fromCharCode(65 + int(26), 65 + int(26))}`,
         city: pick(CITIES),
-        status: pick(ORDER_STATUSES),
+        status,
+        courierId: status === "on_the_way" || status === "delivered" ? pick(courierIds) : null,
         statusChangedAt,
         createdAt,
       })
@@ -43,5 +65,5 @@ await db.transaction(async (tx) => {
   }
 });
 
-process.stdout.write(`Seeded ${COUNT} orders.\n`);
+process.stdout.write(`Seeded ${COURIERS.length} couriers and ${COUNT} orders.\n`);
 process.exit(0);

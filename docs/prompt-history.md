@@ -47,3 +47,7 @@ Every prompt used to build Pizza Panic, in order. Append new entries at the bott
 
 1. > maak `Four ovens: an order is baked in a specific oven, and an oven holds one order at a time. Orders wait in a queue when all ovens are busy.` ik wil op de keuken pagina 4 ovens boven de lijst, op de lijst zit een knop om te bakken, op de oven zit een knop klaar of verbrand. stel vragen als dingen niet duidelijk zijn (klaar gaat naar onderweg; oven zelf kiezen)
 2. > graag 1 knop bakken en kies dan eerste vrij oven
+
+## Courier screen
+
+1. > maak een bezorgscherm, 12 bezorgers die geseed worden, klik op een bezorger voor zijn lijst, gebakken order wordt automatisch aan een bezorger gekoppeld, bezorger ziet alleen eigen orders. stel vragen als dingen onduidelijk zijn (meerdere orders tegelijk; koppelen aan bezorger met de minste orders; Nederlandse voornamen)
