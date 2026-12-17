@@ -1,10 +1,10 @@
 import { createServer } from "node:http";
 import { fileURLToPath } from "node:url";
 import { NodeHttpServer, NodeRuntime } from "@effect/platform-node";
-import { PizzaRpcs } from "@pizza-panic/shared";
+import { OrderNotFound, PizzaRpcs } from "@pizza-panic/shared";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
-import { count, desc, eq, inArray } from "drizzle-orm";
+import { and, count, desc, eq, inArray, ne, sql } from "drizzle-orm";
 import { Effect, Layer } from "effect";
 import { HttpRouter, HttpMiddleware } from "effect/http";
 import { orderItems, orders } from "./db/schema.ts";
@@ -16,6 +16,35 @@ const db = drizzle(
 );
 
 await migrate(db, { migrationsFolder: fileURLToPath(new URL("../drizzle", import.meta.url)) });
+
+const toOrder = (
+  row: typeof orders.$inferSelect,
+  items: ReadonlyArray<typeof orderItems.$inferSelect>,
+) => ({
+  id: row.id,
+  customerName: row.customerName,
+  phone: row.phone,
+  street: row.street,
+  postalCode: row.postalCode,
+  city: row.city,
+  status: row.status,
+  statusChangedAt: row.statusChangedAt.toISOString(),
+  pizzas: items.flatMap((item) =>
+    item.orderId === row.id ? [{ pizza: item.pizza, quantity: item.quantity }] : [],
+  ),
+});
+
+const findOrder = (id: string) =>
+  Effect.gen(function* () {
+    const [row] = yield* Effect.promise(() => db.select().from(orders).where(eq(orders.id, id)));
+    if (!row) {
+      return yield* new OrderNotFound();
+    }
+    const items = yield* Effect.promise(() =>
+      db.select().from(orderItems).where(eq(orderItems.orderId, id)),
+    );
+    return toOrder(row, items);
+  });
 
 const PizzaHandlers = PizzaRpcs.toLayer({
   createOrder: (input) =>
@@ -64,19 +93,19 @@ const PizzaHandlers = PizzaRpcs.toLayer({
         : [];
       return {
         total,
-        orders: rows.map((row) => ({
-          id: row.id,
-          customerName: row.customerName,
-          street: row.street,
-          postalCode: row.postalCode,
-          city: row.city,
-          status: row.status,
-          statusChangedAt: row.statusChangedAt.toISOString(),
-          pizzas: items
-            .filter((item) => item.orderId === row.id)
-            .map(({ pizza, quantity }) => ({ pizza, quantity })),
-        })),
+        orders: rows.map((row) => toOrder(row, items)),
       };
+    }),
+  getOrder: ({ id }) => findOrder(id),
+  updateOrderStatus: ({ id, status }) =>
+    Effect.gen(function* () {
+      yield* Effect.promise(() =>
+        db
+          .update(orders)
+          .set({ status, statusChangedAt: sql`now()` })
+          .where(and(eq(orders.id, id), ne(orders.status, status))),
+      );
+      return yield* findOrder(id);
     }),
 });
 
