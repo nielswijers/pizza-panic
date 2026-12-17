@@ -14,6 +14,31 @@ export const ORDER_STATUSES = ["received", "in_oven", "on_the_way", "delivered",
 
 export const OrderStatus = Schema.Literals(ORDER_STATUSES);
 
+const MINUTE = 60_000;
+const STUCK_AFTER_MS: Partial<Record<(typeof ORDER_STATUSES)[number], number>> = {
+  received: 10 * MINUTE,
+  in_oven: 15 * MINUTE,
+  on_the_way: 30 * MINUTE,
+};
+const WARNING_RATIO = 0.8;
+
+/** "warning" from 80% of the maximum duration in a status, "stuck" from 100%. */
+export const getStuckSignal = (
+  status: typeof OrderStatus.Type,
+  statusChangedAt: string,
+  now: number,
+): "warning" | "stuck" | undefined => {
+  const limit = STUCK_AFTER_MS[status];
+  if (limit === undefined) {
+    return undefined;
+  }
+  const elapsed = now - new Date(statusChangedAt).getTime();
+  if (elapsed >= limit) {
+    return "stuck";
+  }
+  return elapsed >= limit * WARNING_RATIO ? "warning" : undefined;
+};
+
 const required = (message: string) => Schema.String.check(Schema.isNonEmpty({ message }));
 
 export const CreateOrderInput = Schema.Struct({

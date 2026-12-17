@@ -26,6 +26,7 @@ import {
   FieldLegend,
   FieldSet,
 } from "~/components/ui/field";
+import { StuckSignal } from "~/components/stuck-signal";
 import { Input } from "~/components/ui/input";
 import {
   Select,
@@ -97,6 +98,13 @@ const columns = columnHelper.columns([
       }),
     { id: "statusChangedAt", header: "Sinds" },
   ),
+  columnHelper.display({
+    id: "signal",
+    header: "Signaal",
+    cell: ({ row }) => (
+      <StuckSignal status={row.original.status} statusChangedAt={row.original.statusChangedAt} />
+    ),
+  }),
 ]);
 
 function OrdersTable() {
