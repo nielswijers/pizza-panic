@@ -7,7 +7,7 @@ import { migrate } from "drizzle-orm/node-postgres/migrator";
 import { and, count, desc, eq, inArray, isNotNull, ne, sql } from "drizzle-orm";
 import { Effect, Layer, PubSub, Stream } from "effect";
 import { HttpRouter, HttpMiddleware } from "effect/http";
-import { orderItems, orders } from "./db/schema.ts";
+import { couriers, orderItems, orders } from "./db/schema.ts";
 import { RpcSerialization, RpcServer } from "effect/rpc";
 
 const db = drizzle(
@@ -49,6 +49,13 @@ const findOrder = (id: string) =>
     );
     return toOrder(row, items);
   });
+
+/** The courier with the fewest orders on the way; the lowest id wins a tie. */
+const leastBusyCourier = sql`(
+  select c.id from couriers c
+  order by (select count(*) from orders o where o.courier_id = c.id and o.status = 'on_the_way'), c.id
+  limit 1
+)`;
 
 const PizzaHandlers = PizzaRpcs.toLayer({
   createOrder: (input) =>
@@ -161,13 +168,53 @@ const PizzaHandlers = PizzaRpcs.toLayer({
       Effect.andThen(notifyChange),
       Effect.asVoid,
     ),
+  listCouriers: () =>
+    Effect.promise(() =>
+      db
+        .select({ id: couriers.id, name: couriers.name, activeOrders: count(orders.id) })
+        .from(couriers)
+        .leftJoin(orders, and(eq(orders.courierId, couriers.id), eq(orders.status, "on_the_way")))
+        .groupBy(couriers.id)
+        .orderBy(couriers.id),
+    ),
+  listCourierOrders: ({ courierId }) =>
+    Effect.promise(async () => {
+      const rows = await db
+        .select()
+        .from(orders)
+        .where(and(eq(orders.courierId, courierId), eq(orders.status, "on_the_way")))
+        .orderBy(orders.statusChangedAt, orders.id);
+      const items = rows.length
+        ? await db
+            .select()
+            .from(orderItems)
+            .where(
+              inArray(
+                orderItems.orderId,
+                rows.map((row) => row.id),
+              ),
+            )
+        : [];
+      return rows.map((row) => toOrder(row, items));
+    }),
   getOrder: ({ id }) => findOrder(id),
   updateOrderStatus: ({ id, status }) =>
     Effect.gen(function* () {
       yield* Effect.promise(() =>
         db
           .update(orders)
-          .set({ status, oven: null, statusChangedAt: sql`now()` })
+          .set({
+            status,
+            oven: null,
+            // Leaving the oven assigns a courier; a delivered order keeps its courier.
+            courierId:
+              status === "on_the_way"
+                ? leastBusyCourier
+                : status === "delivered"
+                  ? undefined
+                  : null,
+            statusChangedAt: sql`now()`,
+          })
           .where(and(eq(orders.id, id), ne(orders.status, status))),
       );
       yield* notifyChange;

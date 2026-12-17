@@ -20,6 +20,11 @@ export const orderStatus = pgEnum("order_status", [
   "burned",
 ]);
 
+export const couriers = pgTable("couriers", {
+  id: integer().primaryKey().generatedAlwaysAsIdentity(),
+  name: text().notNull().unique(),
+});
+
 export const orders = pgTable(
   "orders",
   {
@@ -32,11 +37,14 @@ export const orders = pgTable(
     status: orderStatus().notNull().default("received"),
     /** Oven 1-4 while the order is in the oven, otherwise null. */
     oven: integer(),
+    /** Courier who delivers the order while it is on the way, and who delivered it afterwards. */
+    courierId: integer().references(() => couriers.id),
     statusChangedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
     index().on(table.status, table.statusChangedAt),
+    index().on(table.courierId, table.status),
     uniqueIndex().on(table.oven),
     check("orders_oven_range", sql`${table.oven} between 1 and 4`),
   ],

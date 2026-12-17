@@ -88,6 +88,13 @@ const OrderId = Schema.String.check(Schema.isUUID());
 
 export const OrderDetail = Schema.Struct({ ...OrderSummary.fields, phone: Schema.String });
 
+export const Courier = Schema.Struct({
+  id: Schema.Number,
+  name: Schema.String,
+  /** Number of orders on the way. A courier without any is available. */
+  activeOrders: Schema.Number,
+});
+
 export class OrderNotFound extends Schema.TaggedError<OrderNotFound>()("OrderNotFound", {}) {}
 
 export const OrderPage = Schema.Struct({
@@ -106,6 +113,11 @@ export class PizzaRpcs extends RpcGroup.make(
   }),
   Rpc.make("bakeOrder", {
     payload: Schema.Struct({ id: OrderId }),
+  }),
+  Rpc.make("listCouriers", { payload: Schema.Void, success: Schema.Array(Courier) }),
+  Rpc.make("listCourierOrders", {
+    payload: Schema.Struct({ courierId: Schema.Int }),
+    success: Schema.Array(OrderSummary),
   }),
   Rpc.make("getOrder", {
     payload: Schema.Struct({ id: OrderId }),
