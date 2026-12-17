@@ -7,3 +7,13 @@ Every prompt used to build Pizza Panic, in order. Append new entries at the bott
 1. > maak apps/web obv `vp create react-router`, verwijder defaults, voeg shadcn toe, maak ssr false
 2. > voeg sidebar to met link bestellingen en route orders
 3. > maak packages/shared aan met ping rpc contract, maak apps/server obv effect rpc, maak minimaal demo component in web dat rpc gebruikt, houd minimaal
+
+## Order form and persistence
+
+1. > maak voeg bestelling knop toe op order page, deze knop opent modal met formulier, hierin kunnen naw gevens worden ingevuld + pizzas worden geselecteerd, men selecteerd pizza door op knop te drukken, dan hoogt nummer op knop op, men kan pizza er af halen door op min knop te drukken, sla gegevens nog niet op
+2. > ik wil de volgende pizzas: K-Fire, Frost Bite, Sour Shock, Garlic Attack, Cheese Overload, Black Dragon
+3. > verwijder pong component
+4. > update formulier obv https://ui.shadcn.com/docs/forms/react-hook-form, gebruik effect schema om te valideren
+5. > dit mag weg (de "Klant" legend in het formulier)
+6. > ik wil de bestelling opslaan in postgres, maak docker compose aan, voeg endpoint toe op rpc, geef advies voor schema in drizzle en advies mbt migratie
+7. > voeg drizzle scripts toe aan package json
