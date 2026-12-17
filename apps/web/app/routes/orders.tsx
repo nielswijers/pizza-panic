@@ -7,23 +7,17 @@ import {
   useTable,
 } from "@tanstack/react-table";
 import type { PaginationState } from "@tanstack/react-table";
-import {
-  CreateOrderInput,
-  ListOrdersInput,
-  ORDER_STATUSES,
-  PIZZAS,
-  PizzaRpcs,
-} from "@pizza-panic/shared";
+import { CreateOrderInput, ListOrdersInput, ORDER_STATUSES, PIZZAS } from "@pizza-panic/shared";
 import type { OrderStatus, OrderSummary } from "@pizza-panic/shared";
-import { Layer, Schema } from "effect";
-import { FetchHttpClient } from "effect/http";
-import { RpcClient, RpcSerialization } from "effect/rpc";
-import { Atom, AtomRpc, AsyncResult } from "effect/reactivity";
+import { Schema } from "effect";
+import { Atom, AsyncResult } from "effect/reactivity";
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { Dialog } from "@base-ui/react/dialog";
 import { MinusIcon, PlusIcon } from "lucide-react";
+import { Link } from "react-router";
 import { Button } from "~/components/ui/button";
+import { PizzaClient, STATUS_LABELS } from "~/lib/pizza-client";
 import {
   Field,
   FieldError,
@@ -48,21 +42,6 @@ import {
   TableHeader,
   TableRow,
 } from "~/components/ui/table";
-
-class PizzaClient extends AtomRpc.Service<PizzaClient>()("PizzaClient", {
-  group: PizzaRpcs,
-  protocol: RpcClient.layerProtocolHttp({ url: "http://localhost:3001/rpc" }).pipe(
-    Layer.provide([FetchHttpClient.layer, RpcSerialization.layerJson]),
-  ),
-}) {}
-
-const STATUS_LABELS: Record<typeof OrderStatus.Type, string> = {
-  received: "Ontvangen",
-  in_oven: "In de oven",
-  on_the_way: "Onderweg",
-  delivered: "Bezorgd",
-  burned: "Verbrand",
-};
 
 const STATUS_FILTER_ITEMS: ReadonlyArray<{
   value: typeof OrderStatus.Type | "all";
@@ -90,7 +69,14 @@ const ordersAtom = Atom.family((key: string) =>
 const features = tableFeatures({ rowPaginationFeature });
 const columnHelper = createColumnHelper<typeof features, Order>();
 const columns = columnHelper.columns([
-  columnHelper.accessor("customerName", { header: "Klant" }),
+  columnHelper.accessor("customerName", {
+    header: "Klant",
+    cell: ({ row }) => (
+      <Link to={`/orders/${row.original.id}`} className="font-medium hover:underline">
+        {row.original.customerName}
+      </Link>
+    ),
+  }),
   columnHelper.accessor((order) => `${order.street}, ${order.postalCode} ${order.city}`, {
     id: "address",
     header: "Adres",
