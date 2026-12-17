@@ -5,7 +5,7 @@ import { OrderNotFound, PizzaRpcs } from "@pizza-panic/shared";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
 import { and, count, desc, eq, inArray, ne, sql } from "drizzle-orm";
-import { Effect, Layer } from "effect";
+import { Effect, Layer, PubSub, Stream } from "effect";
 import { HttpRouter, HttpMiddleware } from "effect/http";
 import { orderItems, orders } from "./db/schema.ts";
 import { RpcSerialization, RpcServer } from "effect/rpc";
@@ -16,6 +16,10 @@ const db = drizzle(
 );
 
 await migrate(db, { migrationsFolder: fileURLToPath(new URL("../drizzle", import.meta.url)) });
+
+/** Published after every order change; subscribers refetch what they show. */
+const orderChanges = Effect.runSync(PubSub.unbounded<void>());
+const notifyChange = PubSub.publish(orderChanges, undefined);
 
 const toOrder = (
   row: typeof orders.$inferSelect,
@@ -66,7 +70,7 @@ const PizzaHandlers = PizzaRpcs.toLayer({
         await tx.insert(orderItems).values(items);
         return order.id;
       }),
-    ),
+    ).pipe(Effect.tap(() => notifyChange)),
   listOrders: ({ status, pageIndex, pageSize }) =>
     Effect.promise(async () => {
       const where = status ? eq(orders.status, status) : undefined;
@@ -96,6 +100,26 @@ const PizzaHandlers = PizzaRpcs.toLayer({
         orders: rows.map((row) => toOrder(row, items)),
       };
     }),
+  listBakeQueue: () =>
+    Effect.promise(async () => {
+      const rows = await db
+        .select()
+        .from(orders)
+        .where(inArray(orders.status, ["burned", "received"]))
+        .orderBy(sql`${orders.status} = 'burned' desc`, orders.statusChangedAt, orders.id);
+      const items = rows.length
+        ? await db
+            .select()
+            .from(orderItems)
+            .where(
+              inArray(
+                orderItems.orderId,
+                rows.map((row) => row.id),
+              ),
+            )
+        : [];
+      return rows.map((row) => toOrder(row, items));
+    }),
   getOrder: ({ id }) => findOrder(id),
   updateOrderStatus: ({ id, status }) =>
     Effect.gen(function* () {
@@ -105,13 +129,15 @@ const PizzaHandlers = PizzaRpcs.toLayer({
           .set({ status, statusChangedAt: sql`now()` })
           .where(and(eq(orders.id, id), ne(orders.status, status))),
       );
+      yield* notifyChange;
       return yield* findOrder(id);
     }),
+  orderChanges: () => Stream.fromPubSub(orderChanges),
 });
 
 const RpcRoute = RpcServer.layerHttp({ group: PizzaRpcs, path: "/rpc", protocol: "http" }).pipe(
   Layer.provide(PizzaHandlers),
-  Layer.provide(RpcSerialization.layerJson),
+  Layer.provide(RpcSerialization.layerNdjson),
 );
 
 const Server = HttpRouter.serve(RpcRoute, { middleware: HttpMiddleware.cors() }).pipe(

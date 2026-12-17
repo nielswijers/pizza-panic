@@ -37,3 +37,8 @@ Every prompt used to build Pizza Panic, in order. Append new entries at the bott
 
 1. > maak `A signal on orders that stay too long in the same status.` dit betekend dat elke status een maximale duur mag hebben. stel vragen dit op te lossen, bouw nog niks
 2. > bouw (ontvangen 10 min, in de oven 15 min, onderweg 30 min; geen drempel voor bezorgd en verbrand; waarschuwing bij 80% en te lang bij 100%; client berekent het signaal en ververst elke 10 seconden; component voor overzicht en detailpagina)
+
+## Kitchen page
+
+1. > maak een keuken pagina waarin een lijst staat met alle orders die gebakken moeten worden. stel vragen als dingen onduidelijk zijn (ontvangen + verbrand; alleen lijst; verbrande eerst, dan oudste)
+2. > ik wil dat er een singal vanuit server gestuurd word als er een order word toegevoegd of als er een status veranderd, dan moet de lijst verversen, stel vragen als dingen onduidelijk zijn (alle schermen; alleen "er is iets gewijzigd")
