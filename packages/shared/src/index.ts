@@ -102,6 +102,12 @@ export const OrderPage = Schema.Struct({
   total: Schema.Number,
 });
 
+export const Overview = Schema.Struct({
+  counts: Schema.Record(OrderStatus, Schema.Number),
+  /** Orders in a status that has a maximum duration, for the stuck signal. */
+  openOrders: Schema.Array(OrderSummary),
+});
+
 export class PizzaRpcs extends RpcGroup.make(
   Rpc.make("createOrder", { payload: CreateOrderInput, success: Schema.String }),
   Rpc.make("listOrders", { payload: ListOrdersInput, success: OrderPage }),
@@ -119,6 +125,7 @@ export class PizzaRpcs extends RpcGroup.make(
     payload: Schema.Struct({ courierId: Schema.Int }),
     success: Schema.Array(OrderSummary),
   }),
+  Rpc.make("getOverview", { payload: Schema.Void, success: Overview }),
   Rpc.make("getOrder", {
     payload: Schema.Struct({ id: OrderId }),
     success: OrderDetail,
