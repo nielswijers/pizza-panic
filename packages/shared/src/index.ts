@@ -10,6 +10,8 @@ export const PIZZAS = [
   "Black Dragon",
 ];
 
+export const OVEN_COUNT = 4;
+
 export const ORDER_STATUSES = ["received", "in_oven", "on_the_way", "delivered", "burned"] as const;
 
 export const OrderStatus = Schema.Literals(ORDER_STATUSES);
@@ -98,6 +100,13 @@ export class PizzaRpcs extends RpcGroup.make(
   Rpc.make("listOrders", { payload: ListOrdersInput, success: OrderPage }),
   Rpc.make("orderChanges", { stream: true }),
   Rpc.make("listBakeQueue", { payload: Schema.Void, success: Schema.Array(OrderSummary) }),
+  Rpc.make("listOvens", {
+    payload: Schema.Void,
+    success: Schema.Array(Schema.NullOr(OrderSummary)),
+  }),
+  Rpc.make("bakeOrder", {
+    payload: Schema.Struct({ id: OrderId }),
+  }),
   Rpc.make("getOrder", {
     payload: Schema.Struct({ id: OrderId }),
     success: OrderDetail,
