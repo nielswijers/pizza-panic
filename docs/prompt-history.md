@@ -51,3 +51,8 @@ Every prompt used to build Pizza Panic, in order. Append new entries at the bott
 ## Courier screen
 
 1. > maak een bezorgscherm, 12 bezorgers die geseed worden, klik op een bezorger voor zijn lijst, gebakken order wordt automatisch aan een bezorger gekoppeld, bezorger ziet alleen eigen orders. stel vragen als dingen onduidelijk zijn (meerdere orders tegelijk; koppelen aan bezorger met de minste orders; Nederlandse voornamen)
+
+## Overview page
+
+1. > maak overzicht pagina voor tony `An overview for Tony with counts per status, stuck orders and the occupancy of ovens and couriers.` stel vragen als dingen onduidelijk zijn
+2. > graag de seed van de orders iets kleiner maken, 15 orders in verschillende states
