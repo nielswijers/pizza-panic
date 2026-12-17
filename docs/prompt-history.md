@@ -56,3 +56,8 @@ Every prompt used to build Pizza Panic, in order. Append new entries at the bott
 
 1. > maak overzicht pagina voor tony `An overview for Tony with counts per status, stuck orders and the occupancy of ovens and couriers.` stel vragen als dingen onduidelijk zijn
 2. > graag de seed van de orders iets kleiner maken, 15 orders in verschillende states
+
+## Block in-oven status on detail page
+
+1. > op dit moment kun je status naar over wijzigen zonder een een oven te selecteren. wat is een elegant manier dit op te lossen, geef advies bouw niets
+2. > ik wil dat je op de status pagina niet in oven kan selecteren

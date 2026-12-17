@@ -82,7 +82,12 @@ export default function OrderDetail({ params }: Route.ComponentProps) {
                 </SelectTrigger>
                 <SelectContent>
                   {STATUS_ITEMS.map((item) => (
-                    <SelectItem key={item.value} value={item.value}>
+                    // An oven has to be chosen on the kitchen page.
+                    <SelectItem
+                      key={item.value}
+                      value={item.value}
+                      disabled={item.value === "in_oven"}
+                    >
                       {item.label}
                     </SelectItem>
                   ))}
