@@ -17,3 +17,10 @@ Every prompt used to build Pizza Panic, in order. Append new entries at the bott
 5. > dit mag weg (de "Klant" legend in het formulier)
 6. > ik wil de bestelling opslaan in postgres, maak docker compose aan, voeg endpoint toe op rpc, geef advies voor schema in drizzle en advies mbt migratie
 7. > voeg drizzle scripts toe aan package json
+
+## Order overview
+
+1. > op order scherm maak `An overview of all orders that can be filtered by status.` maak list obv https://ui.shadcn.com/docs/components/base/data-table
+2. > zorg dat items gepagineerd opgehaald kunnen worden
+3. > maak seed script voor orders en zorg dat migraties automatisch draaien via drizzle
+4. > maak seed script aan in root package.json

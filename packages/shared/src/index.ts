@@ -10,6 +10,10 @@ export const PIZZAS = [
   "Black Dragon",
 ];
 
+export const ORDER_STATUSES = ["received", "in_oven", "on_the_way", "delivered", "burned"] as const;
+
+export const OrderStatus = Schema.Literals(ORDER_STATUSES);
+
 const required = (message: string) => Schema.String.check(Schema.isNonEmpty({ message }));
 
 export const CreateOrderInput = Schema.Struct({
@@ -35,6 +39,29 @@ export const CreateOrderInput = Schema.Struct({
   ),
 });
 
+export const ListOrdersInput = Schema.Struct({
+  status: Schema.optional(OrderStatus),
+  pageIndex: Schema.Int.check(Schema.isGreaterThanOrEqualTo(0)),
+  pageSize: Schema.Int.check(Schema.isBetween({ minimum: 1, maximum: 100 })),
+});
+
+export const OrderSummary = Schema.Struct({
+  id: Schema.String,
+  customerName: Schema.String,
+  street: Schema.String,
+  postalCode: Schema.String,
+  city: Schema.String,
+  status: OrderStatus,
+  statusChangedAt: Schema.String,
+  pizzas: Schema.Array(Schema.Struct({ pizza: Schema.String, quantity: Schema.Number })),
+});
+
+export const OrderPage = Schema.Struct({
+  orders: Schema.Array(OrderSummary),
+  total: Schema.Number,
+});
+
 export class PizzaRpcs extends RpcGroup.make(
   Rpc.make("createOrder", { payload: CreateOrderInput, success: Schema.String }),
+  Rpc.make("listOrders", { payload: ListOrdersInput, success: OrderPage }),
 ) {}
