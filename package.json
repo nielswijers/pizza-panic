@@ -5,12 +5,23 @@
   "type": "module",
   "scripts": {
     "ready": "vp run -r typegen && vp check && vp run -r --if-present test && vp run -r build",
-    "dev": "vpr -r dev",
+    "dev": "alchemy dev",
+    "deploy": "alchemy deploy",
+    "destroy": "alchemy destroy",
     "seed": "vp run --filter @pizza-panic/server db:seed",
     "prepare": "vp config"
   },
   "devDependencies": {
+    "@alchemy.run/cloudflare": "catalog:",
+    "@alchemy.run/docker": "catalog:",
+    "@alchemy.run/neon": "catalog:",
     "@cloudflare/oxlint-config": "^0.2.0",
+    "@effect/platform-node": "catalog:",
+    "@types/pg": "catalog:",
+    "alchemy": "catalog:",
+    "drizzle-orm": "catalog:",
+    "effect": "catalog:",
+    "pg": "catalog:",
     "vite-plus": "catalog:"
   },
   "devEngines": {
@@ -21,6 +32,6 @@
     }
   },
   "engines": {
-    "node": ">=22.18.0"
+    "node": ">=24.11.1"
   }
 }
