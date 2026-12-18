@@ -80,3 +80,7 @@ Every prompt used to build Pizza Panic, in order. Append new entries at the bott
 9. > breng ook wat structuur aan in [web](apps/web) ik wil lean routes, extract lists, forms per domein in web/app/features extract globale page componenten naar components/page.ts laat een voorstel zien bouw nog niets
 10. > zo bouwen en pizza client hernoemen naar rpc client
 11. > ja voeg toe aan de pr
+
+## Deploy with Alchemy on Cloudflare
+
+1. > ik wil pizza panic deployen met alchemy op cloudflare daarvoor moeten aantal dingen gebeuren lokaal wil ik dat dev ook werkt met alchemy, hiervoor moeten we dockercompose verwijderen en lokele docker postgres in alchemy gebruiken, online database is neon server moet omgezet worden naar een cloudflare worker web word een vite site. cors kan een probleem zijn, los dit ook op zet alles in 1 alchemy.run.ts en houd het zo simpel mogelijk stel vragen als dingen onduidelijk zijn (publieke server met CORS \*; live updates via één Durable Object; Alchemy maakt Neon aan; state lokaal)

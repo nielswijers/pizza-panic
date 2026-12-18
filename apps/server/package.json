@@ -3,7 +3,6 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "node --watch src/main.ts",
     "build": "tsc --noEmit",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
@@ -11,7 +10,6 @@
     "db:studio": "drizzle-kit studio"
   },
   "dependencies": {
-    "@effect/platform-node": "catalog:",
     "@effect/sql-pg": "catalog:",
     "@pizza-panic/shared": "workspace:*",
     "drizzle-orm": "catalog:",

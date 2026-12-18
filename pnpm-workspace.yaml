@@ -28,5 +28,11 @@ catalog:
   "@types/pg": ^8.23.1
   drizzle-kit: 1.0.0-rc.6
   "@tanstack/react-table": ^9.3.1
+  "@alchemy.run/cloudflare": 2.0.0-beta.88
+  "@alchemy.run/docker": 2.0.0-beta.88
+  "@alchemy.run/neon": 2.0.0-beta.88
+  alchemy: 2.0.0-beta.88
 overrides:
   vite@*: "catalog:"
+allowBuilds:
+  workerd: true
