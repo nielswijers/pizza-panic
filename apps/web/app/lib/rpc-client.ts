@@ -6,9 +6,9 @@ import { AtomRpc, Reactivity } from "effect/reactivity";
 
 export class RpcClient extends AtomRpc.Service<RpcClient>()("RpcClient", {
   group: PizzaRpcs,
-  protocol: EffectRpcClient.layerProtocolHttp({ url: "http://localhost:3001/rpc" }).pipe(
-    Layer.provide([FetchHttpClient.layer, RpcSerialization.layerNdjson]),
-  ),
+  protocol: EffectRpcClient.layerProtocolHttp({
+    url: `${import.meta.env.VITE_SERVER_URL}/rpc`,
+  }).pipe(Layer.provide([FetchHttpClient.layer, RpcSerialization.layerNdjson])),
 }) {}
 
 /** Mount once: refreshes every query with the "orders" key when the server signals a change. */

@@ -4,7 +4,6 @@
   "type": "module",
   "scripts": {
     "build": "react-router build",
-    "dev": "react-router dev",
     "typegen": "react-router typegen"
   },
   "dependencies": {
