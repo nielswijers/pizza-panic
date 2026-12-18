@@ -51,6 +51,8 @@ More detail is in the [architecture](docs/architecture.md).
 - **PostgreSQL with Drizzle.** Orders must survive a refresh and the data is relational (orders, items, ovens, couriers). Docker Compose keeps the local setup to one command.
 - **Automatic assignment.** A baked order goes to the courier with the fewest open orders, so the staff does not have to pick.
 - **Stuck signal from shared logic.** `getStuckSignal` lives in `packages/shared` so every screen shows the same warning (from 80% of the limit) and stuck state (from 100%). Limits are 10 minutes for received, 15 for in the oven and 30 for on the way.
+- **One oven slot per order, not per pizza.** An order goes into the oven as a whole, so all its pizzas bake together. Normally you would track this per pizza, but Tony has very large ovens and this keeps the model simple.
+- **No "in the oven" on the status picker.** On the order detail page staff cannot set an order to "in the oven" by hand. That status comes from the kitchen screen, where an oven is actually assigned, so an order can never be "in the oven" without being in one.
 - **Filters in the URL.** The status filter is stored in the search params, so a filtered overview can be linked to.
 
 ## Authentication
